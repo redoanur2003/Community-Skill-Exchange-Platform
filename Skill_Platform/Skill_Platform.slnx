@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Skill_Platform.BLL/Skill_Platform.BLL.csproj" />
+  <Project Path="Skill_Platform.csproj" />
+  <Project Path="Skill_Platform.DAL/Skill_Platform.DAL.csproj" />
+</Solution>
