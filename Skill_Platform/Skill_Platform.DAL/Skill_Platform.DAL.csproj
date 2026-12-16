@@ -16,6 +16,7 @@
   <ItemGroup>
     <Folder Include="Model\Admin\" />
     <Folder Include="Model\Moderator\" />
+    <Folder Include="Model\User\" />
   </ItemGroup>
 
 </Project>
