@@ -1,4 +1,8 @@
-﻿using Skill_Platform.DAL.EF;
+﻿using Microsoft.EntityFrameworkCore;
+using Skill_Platform.DAL.EF;
+using Skill_Platform.DAL.Model;
+using Skill_Platform.DAL.Model.Admin;
+using Skill_Platform.DAL.Model.User;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -13,6 +17,115 @@ namespace Skill_Platform.DAL.Repositories
             _context = context;
         }
         //Call the function You create at IUserRepositories and do the oparetion
+
+        public async Task Create(User user)
+        {
+            await _context.Users.AddAsync(user);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<User>> GetAll()
+        {
+            return await _context.Users.Include(u => u.userProfile).ToListAsync();
+        }
+
+        public async Task CreatePofile(UserProfile profile)
+        {
+            await _context.userProfiles.AddAsync(profile);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<User?> GetById(Guid id)
+        {
+            return await _context.Users.Include(p => p.userProfile).FirstOrDefaultAsync(u => u.id == id);
+        }
+
+        public async Task UpdateData()
+        {
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task Delete(User user)
+        {
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+        }
+        //skill
+        public async Task<SkillCategory?> FindCategory(string categoryName)
+        {
+
+            return await _context.skillCategories.FirstOrDefaultAsync(c => c.name == categoryName);
+        }
+        public async Task<Skill?> FindSkill(string skillName)
+        {
+
+            return await _context.skills.FirstOrDefaultAsync(s => s.skillName == skillName);
+        }
+        public async Task CreateSkill(Skill skill)
+        {
+            await _context.skills.AddAsync(skill);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<Skill>> GetSkill()
+        {
+            // return await _context.skills.Include(s => s.category).ToListAsync();
+            return await _context.skills.ToListAsync();
+
+        }
+
+        public async Task CreateSkillOffer(OfferSkill offering)
+        {
+            await _context.offerSkills.AddAsync(offering);
+            await _context.SaveChangesAsync();
+        }
+        public async Task<IEnumerable<OfferSkill>> GetOfferSkill()
+        {
+            // return await _context.skills.Include(s => s.category).ToListAsync();
+            return await _context.offerSkills.ToListAsync();
+
+        }
+
+        public async Task CreateLearning(LearningRequest learningRequest)
+        {
+            await _context.learningRequests.AddAsync(learningRequest);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<LearningRequest>> GetLearningRequest()
+        {
+            // return await _context.skills.Include(s => s.category).ToListAsync();
+            return await _context.learningRequests.ToListAsync();
+
+        }
+        public async Task<LearningRequest?> FindLearn(string s)
+        {
+            return await _context.learningRequests.FirstOrDefaultAsync(l => l.title == s);
+        }
+        public async Task<OfferSkill?> FindOffer(string o)
+        {
+            return await _context.offerSkills.FirstOrDefaultAsync(l => l.title == o);
+        }
+
+        //request
+        public async Task ExchangeRequest(ExchangeRequest exchangeRequest)
+        {
+            await _context.exchangeRequests.AddAsync(exchangeRequest);
+            await _context.SaveChangesAsync();
+        }
+
+        //Admin
+        public async Task CreateCategory(SkillCategory category)
+        {
+            await _context.skillCategories.AddAsync(category);
+            await _context.SaveChangesAsync();
+        }
+        public async Task<IEnumerable<SkillCategory>> GetCategory()
+        {
+            return await _context.skillCategories.Include(s => s.Skills).ToListAsync();
+
+        }
+
 
     }
 }
