@@ -1,35 +1,34 @@
+using Skill_Platform.DAL.Model.User;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using UserEntity = Skill_Platform.DAL.Model.User.User;
+using UserModel = Skill_Platform.DAL.Model.User.User;
 
 namespace Skill_Platform.DAL.Model.Admin
 {
+    [Table("skillCategories")]
     public class SkillCategory
     {
         [Key]
         public Guid Id { get; set; }
 
-        [Required]
-        [MaxLength(80)]
-        public string Name { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Skill Category name field can't empty")]
+        [StringLength(50, ErrorMessage = "Skill Category name can't longer then 50")]
+        public string name { get; set; }
 
-        [MaxLength(500)]
-        public string? Description { get; set; }
+        [StringLength(500, ErrorMessage = "Skill Category description can't longer then 500")]
+        public string? description { get; set; }
 
-        public bool IsActive { get; set; } = true;
+        public bool isActive { get; set; }
 
-        [Required]
-        public Guid CreatedByAdminId { get; set; }
+        public Guid userId { get; set; }
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime createdAt { get; set; }
 
-        public DateTime? UpdatedAt { get; set; }
+        public DateTime? updatedAt { get; set; }
 
-        [ForeignKey(nameof(CreatedByAdminId))]
-        public UserEntity CreatedByAdmin { get; set; } = null!;
-
-        public ICollection<Skill> Skills { get; set; } = new List<Skill>();
+        public UserModel? user { get; set; }
+        public ICollection<Skill>? Skills { get; set; }
     }
 }
