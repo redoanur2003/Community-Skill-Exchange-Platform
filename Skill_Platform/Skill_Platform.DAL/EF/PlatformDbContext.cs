@@ -1,10 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Skill_Platform.DAL.Model;
 using Skill_Platform.DAL.Model.Admin;
+using Skill_Platform.DAL.Model.Moderator;
 using Skill_Platform.DAL.Model.User;
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Skill_Platform.DAL.EF
@@ -21,6 +22,11 @@ namespace Skill_Platform.DAL.EF
         public DbSet<LearningRequest> learningRequests { get; set; }
         public DbSet<OfferSkill> offerSkills { get; set; }
         public DbSet<ExchangeRequest> exchangeRequests { get; set; }
+
+        //moderator
+        public DbSet<Feedback> feedbacks { get; set; }
+        public DbSet<Report> reports { get; set; }
+        public DbSet<ModeratorProfile> moderatorProfiles { get; set; }
 
         //For cascading
 

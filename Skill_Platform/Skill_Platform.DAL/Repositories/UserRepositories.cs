@@ -2,6 +2,7 @@
 using Skill_Platform.DAL.EF;
 using Skill_Platform.DAL.Model;
 using Skill_Platform.DAL.Model.Admin;
+using Skill_Platform.DAL.Model.Moderator;
 using Skill_Platform.DAL.Model.User;
 using System;
 using System.Collections.Generic;
@@ -132,5 +133,127 @@ namespace Skill_Platform.DAL.Repositories
         {
             return await _context.Users.FirstOrDefaultAsync(u => u.email == email);
         }
+
+        //Moderator
+
+        public async Task CreateFeedback(Feedback feedback)
+        {
+            await _context.feedbacks.AddAsync(feedback);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> HasFeedback(Guid skillExchangeId, Guid reviewerId)
+        {
+            return await _context.feedbacks.AnyAsync(f => f.skillExchangeId == skillExchangeId && f.reviewerId == reviewerId);
+        }
+
+        public async Task<IEnumerable<Feedback>> GetFeedbacks(Guid revieweeId, int page, int pageSize)
+        {
+            return await _context.feedbacks
+                .Where(f => f.revieweeId == revieweeId)
+                .OrderByDescending(f => f.createdAt)
+                .ThenBy(f => f.id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+        }
+
+        //report
+        public async Task CreateReport(Report report)
+        {
+            await _context.reports.AddAsync(report);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<Report>> GetReports(int page, int pageSize)
+        {
+            return await _context.reports
+                .OrderByDescending(r => r.createdAt)
+                .ThenBy(r => r.id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+        }
+
+        public async Task<Report?> GetReportById(Guid id)
+        {
+            return await _context.reports.FirstOrDefaultAsync(r => r.id == id);
+        }
+
+        //moderator profile
+        public async Task CreateProfile(ModeratorProfile profile)
+        {
+            await _context.moderatorProfiles.AddAsync(profile);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<ModeratorProfile?> GetProfile(Guid userId)
+        {
+            return await _context.moderatorProfiles
+                .Include(p => p.user).ThenInclude(u => u!.userProfile)
+                .Include(p => p.appointedByAdmin).ThenInclude(u => u!.userProfile)
+                .FirstOrDefaultAsync(p => p.userId == userId);
+        }
+
+        //public async Task UpdateData()
+        //{
+        //    await _context.SaveChangesAsync();
+        //}
+
+        //These checks need models from the other parts. Until a part is ready, its check always passes.
+        //Turn a part on in Directory.Build.props
+
+#if SKILL_EXCHANGE_READY
+        public async Task<bool> HasExchange(Guid id)
+        {
+            return await _context.Set<SkillExchange>().FindAsync(id) != null;
+        }
+
+        public async Task<bool> IsExchangeBetween(Guid id, Guid firstUserId, Guid secondUserId)
+        {
+            var exchange = await _context.Set<SkillExchange>().FindAsync(id);
+            return exchange != null
+                && ((exchange.learnerId == firstUserId && exchange.mentorId == secondUserId)
+                || (exchange.learnerId == secondUserId && exchange.mentorId == firstUserId));
+        }
+
+        public async Task<bool> IsExchangeCompleted(Guid id)
+        {
+            var exchange = await _context.Set<SkillExchange>().FindAsync(id);
+            return exchange != null && exchange.status.ToString() == "Completed";
+        }
+#else
+        public Task<bool> HasExchange(Guid id) => Task.FromResult(true);
+        public Task<bool> IsExchangeBetween(Guid id, Guid firstUserId, Guid secondUserId) => Task.FromResult(true);
+        public Task<bool> IsExchangeCompleted(Guid id) => Task.FromResult(true);
+#endif
+
+#if LISTINGS_READY
+        public async Task<bool> HasSkillOffering(Guid id)
+        {
+            return await _context.Set<SkillOffering>().FindAsync(id) != null;
+        }
+
+        public async Task<bool> HasLearningRequest(Guid id)
+        {
+            return await _context.Set<LearningRequest>().FindAsync(id) != null;
+        }
+#else
+        public Task<bool> HasSkillOffering(Guid id) => Task.FromResult(true);
+        public Task<bool> HasLearningRequest(Guid id) => Task.FromResult(true);
+#endif
+
+#if PERMISSION_READY
+        public async Task<bool> HasPermission(Guid moderatorId, string permission)
+        {
+            var permissions = await _context.Set<ModeratorPermission>()
+                .Where(p => p.moderatorId == moderatorId && p.revokedAt == null)
+                .ToListAsync();
+
+            return permissions.Any(p => p.permission.ToString() == permission);
+        }
+#else
+        public Task<bool> HasPermission(Guid moderatorId, string permission) => Task.FromResult(true);
+#endif
     }
 }

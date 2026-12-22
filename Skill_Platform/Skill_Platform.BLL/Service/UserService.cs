@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Skill_Platform.BLL.Dtos;
 using Skill_Platform.BLL.Dtos.AdminDto;
+using Skill_Platform.BLL.Dtos.ModeratorDto;
 using Skill_Platform.BLL.Dtos.UserDto;
 using Skill_Platform.DAL.Model;
 using Skill_Platform.DAL.Model.Admin;
@@ -234,5 +235,21 @@ namespace Skill_Platform.BLL.Service
 
             return user;
         }
+
+        //moderator
+        //feedback
+        Task<ModeratorResult> CreateFeedback(CreateFeedbackDto feedback, Guid id);
+        Task<IEnumerable<GetFeedbackDto>> GetFeedbacks(Guid id, int page, int pageSize);
+
+        //report
+        Task<ModeratorResult> CreateReport(CreateReportDto report, Guid id);
+        Task<IEnumerable<GetReportDto>?> GetReports(Guid moderatorId, int page, int pageSize);
+        Task<ModeratorResult> UpdateReport(UpdateReportDto data, Guid id, Guid moderatorId);
+
+        //moderator profile
+        Task<ModeratorResult> CreateProfile(AddModeratorProfileDto profile, Guid id, Guid adminId);
+        Task<ModeratorResult> EndProfile(Guid id, Guid adminId);
+        Task<GetModeratorProfileDto?> GetProfile(Guid id, Guid viewerId);
+        Task<ModeratorResult> UpdateProfile(UpdateModeratorProfileDto data, Guid id);
     }
 }

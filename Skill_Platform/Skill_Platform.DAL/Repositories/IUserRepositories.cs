@@ -1,5 +1,6 @@
 ﻿using Skill_Platform.DAL.Model;
 using Skill_Platform.DAL.Model.Admin;
+using Skill_Platform.DAL.Model.Moderator;
 using Skill_Platform.DAL.Model.User;
 using System;
 using System.Collections.Generic;
@@ -37,6 +38,30 @@ namespace Skill_Platform.DAL.Repositories
 
         //login
         Task<User?> FindByEmail(string email);
+
+        //modarator
+        Task CreateFeedback(Feedback feedback);
+        Task<bool> HasFeedback(Guid skillExchangeId, Guid reviewerId);
+        Task<IEnumerable<Feedback>> GetFeedbacks(Guid revieweeId, int page, int pageSize);
+
+        //report
+        Task CreateReport(Report report);
+        Task<IEnumerable<Report>> GetReports(int page, int pageSize);
+        Task<Report?> GetReportById(Guid id);
+
+        //moderator profile
+        Task CreateProfile(ModeratorProfile profile);
+        Task<ModeratorProfile?> GetProfile(Guid userId);
+
+       // Task UpdateData();
+
+        //checks that need the other parts of the project
+        Task<bool> HasExchange(Guid id);
+        Task<bool> IsExchangeBetween(Guid id, Guid firstUserId, Guid secondUserId);
+        Task<bool> IsExchangeCompleted(Guid id);
+        Task<bool> HasSkillOffering(Guid id);
+        Task<bool> HasLearningRequest(Guid id);
+        Task<bool> HasPermission(Guid moderatorId, string permission);
 
 
     }
