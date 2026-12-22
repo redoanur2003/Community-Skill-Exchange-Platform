@@ -41,7 +41,7 @@ namespace Skill_Platform.DAL.Repositories
 
         //modarator
         Task CreateFeedback(Feedback feedback);
-        Task<bool> HasFeedback(Guid skillExchangeId, Guid reviewerId);
+        //Task<bool> HasFeedback(Guid skillExchangeId, Guid reviewerId);
         Task<IEnumerable<Feedback>> GetFeedbacks(Guid revieweeId, int page, int pageSize);
 
         //report
@@ -56,9 +56,6 @@ namespace Skill_Platform.DAL.Repositories
        // Task UpdateData();
 
         //checks that need the other parts of the project
-        Task<bool> HasExchange(Guid id);
-        Task<bool> IsExchangeBetween(Guid id, Guid firstUserId, Guid secondUserId);
-        Task<bool> IsExchangeCompleted(Guid id);
         Task<bool> HasSkillOffering(Guid id);
         Task<bool> HasLearningRequest(Guid id);
         Task<bool> HasPermission(Guid moderatorId, string permission);

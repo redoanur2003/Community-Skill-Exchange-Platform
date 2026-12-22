@@ -13,9 +13,9 @@ namespace Skill_Platform.Controllers
 #endif
     public class ModeratorController : ControllerBase
     {
-        private readonly IModeratorService _serve;
+        private readonly IUserService _serve;
 
-        public ModeratorController(IModeratorService serve)
+        public ModeratorController(IUserService serve)
         {
             _serve = serve;
         }
@@ -53,12 +53,12 @@ namespace Skill_Platform.Controllers
         }
 
         //id = user who received the feedback
-        [HttpGet("getall/feedback/{id}")]
-        public async Task<IActionResult> GetFeedbacks(Guid id, int page = 1, int pageSize = 20)
-        {
-            var feedbacks = await _serve.GetFeedbacks(id, page, pageSize);
-            return Ok(feedbacks);
-        }
+        //[HttpGet("getall/feedback/{id}")]
+        //public async Task<IActionResult> GetFeedbacks(Guid id, int page = 1, int pageSize = 20)
+        //{
+        //    var feedbacks = await _serve.GetFeedbacks(id, page, pageSize);
+        //    return Ok(feedbacks);
+        //}
 
         //id = user who submits the report
         [HttpPost("create/report/{id}")]

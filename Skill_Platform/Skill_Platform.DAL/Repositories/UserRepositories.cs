@@ -142,10 +142,10 @@ namespace Skill_Platform.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task<bool> HasFeedback(Guid skillExchangeId, Guid reviewerId)
-        {
-            return await _context.feedbacks.AnyAsync(f => f.skillExchangeId == skillExchangeId && f.reviewerId == reviewerId);
-        }
+        //public async Task<bool> HasFeedback(Guid skillExchangeId, Guid reviewerId)
+       // {
+            //return await _context.feedbacks.AnyAsync(f => f.skillExchangeId == skillExchangeId && f.reviewerId == reviewerId);
+       // }
 
         public async Task<IEnumerable<Feedback>> GetFeedbacks(Guid revieweeId, int page, int pageSize)
         {
@@ -195,65 +195,11 @@ namespace Skill_Platform.DAL.Repositories
                 .FirstOrDefaultAsync(p => p.userId == userId);
         }
 
-        //public async Task UpdateData()
-        //{
-        //    await _context.SaveChangesAsync();
-        //}
 
-        //These checks need models from the other parts. Until a part is ready, its check always passes.
-        //Turn a part on in Directory.Build.props
-
-#if SKILL_EXCHANGE_READY
-        public async Task<bool> HasExchange(Guid id)
-        {
-            return await _context.Set<SkillExchange>().FindAsync(id) != null;
-        }
-
-        public async Task<bool> IsExchangeBetween(Guid id, Guid firstUserId, Guid secondUserId)
-        {
-            var exchange = await _context.Set<SkillExchange>().FindAsync(id);
-            return exchange != null
-                && ((exchange.learnerId == firstUserId && exchange.mentorId == secondUserId)
-                || (exchange.learnerId == secondUserId && exchange.mentorId == firstUserId));
-        }
-
-        public async Task<bool> IsExchangeCompleted(Guid id)
-        {
-            var exchange = await _context.Set<SkillExchange>().FindAsync(id);
-            return exchange != null && exchange.status.ToString() == "Completed";
-        }
-#else
-        public Task<bool> HasExchange(Guid id) => Task.FromResult(true);
-        public Task<bool> IsExchangeBetween(Guid id, Guid firstUserId, Guid secondUserId) => Task.FromResult(true);
-        public Task<bool> IsExchangeCompleted(Guid id) => Task.FromResult(true);
-#endif
-
-#if LISTINGS_READY
-        public async Task<bool> HasSkillOffering(Guid id)
-        {
-            return await _context.Set<SkillOffering>().FindAsync(id) != null;
-        }
-
-        public async Task<bool> HasLearningRequest(Guid id)
-        {
-            return await _context.Set<LearningRequest>().FindAsync(id) != null;
-        }
-#else
         public Task<bool> HasSkillOffering(Guid id) => Task.FromResult(true);
         public Task<bool> HasLearningRequest(Guid id) => Task.FromResult(true);
-#endif
 
-#if PERMISSION_READY
-        public async Task<bool> HasPermission(Guid moderatorId, string permission)
-        {
-            var permissions = await _context.Set<ModeratorPermission>()
-                .Where(p => p.moderatorId == moderatorId && p.revokedAt == null)
-                .ToListAsync();
 
-            return permissions.Any(p => p.permission.ToString() == permission);
-        }
-#else
         public Task<bool> HasPermission(Guid moderatorId, string permission) => Task.FromResult(true);
-#endif
     }
 }

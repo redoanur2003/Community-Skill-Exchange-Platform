@@ -39,7 +39,6 @@ namespace Skill_Platform.BLL.Service
         //moderator
         //feedback
         Task<ModeratorResult> CreateFeedback(CreateFeedbackDto feedback, Guid id);
-        Task<IEnumerable<GetFeedbackDto>> GetFeedbacks(Guid id, int page, int pageSize);
 
         //report
         Task<ModeratorResult> CreateReport(CreateReportDto report, Guid id);
