@@ -32,7 +32,7 @@ namespace Skill_Platform.BLL.Service
         Task<bool> CreateCategory(CreateCategoryDto category, Guid id);
         Task<IEnumerable<GetCategoryDto>> GetCategory();
 
-
-
+        //login
+        Task<User?> Login(string email, string password);
     }
 }

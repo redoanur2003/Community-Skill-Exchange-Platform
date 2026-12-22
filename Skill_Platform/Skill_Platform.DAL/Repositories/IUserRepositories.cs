@@ -35,6 +35,8 @@ namespace Skill_Platform.DAL.Repositories
         Task ExchangeRequest(ExchangeRequest exchangeRequest);
 
 
+        //login
+        Task<User?> FindByEmail(string email);
 
 
     }

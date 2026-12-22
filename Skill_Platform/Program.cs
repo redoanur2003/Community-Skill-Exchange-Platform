@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Skill_Platform.BLL;
 using Skill_Platform.BLL.Mapper;
 using System.Text.Json.Serialization;
@@ -10,6 +11,30 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddBusinessLogic(builder.Configuration.GetConnectionString("DefaultConnection")!);
 builder.Services.AddAutoMapper(cfg => { }, typeof(Mapper).Assembly);
+
+//Cookie
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.HttpOnly = true;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+        options.SlidingExpiration = true;
+
+        // APIs should return status codes, not redirect to a login page
+        options.Events.OnRedirectToLogin = ctx =>
+        {
+            ctx.Response.StatusCode = 401;
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = ctx =>
+        {
+            ctx.Response.StatusCode = 403;
+            return Task.CompletedTask;
+        };
+    });
+
+builder.Services.AddAuthorization();
 //adding enum converter value
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -26,8 +51,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
-app.UseAuthorization();
+app.UseAuthentication();   // first
+app.UseAuthorization();    // second
 
 app.MapControllers();
 

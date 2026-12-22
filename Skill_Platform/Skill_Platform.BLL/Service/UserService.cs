@@ -222,5 +222,17 @@ namespace Skill_Platform.BLL.Service
             var us = _mapper.Map<IEnumerable<GetCategoryDto>>(data);
             return us;
         }
+
+
+        //authentication
+        public async Task<User?> Login(string email, string password)
+        {
+            var user = await _repo.FindByEmail(email);   // DAL method
+            if (user == null || !user.isActive) return null;
+
+            if (user.password != password) return null;
+
+            return user;
+        }
     }
 }

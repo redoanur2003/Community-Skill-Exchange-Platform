@@ -126,6 +126,11 @@ namespace Skill_Platform.DAL.Repositories
 
         }
 
+        //Login
 
+        public async Task<User?> FindByEmail(string email)
+        {
+            return await _context.Users.FirstOrDefaultAsync(u => u.email == email);
+        }
     }
 }
